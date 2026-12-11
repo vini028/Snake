@@ -1,1 +1,11 @@
 /.vscode
+
+# Executaveis gerados (compile com .\build.ps1 ou make)
+/snake
+/snake.exe
+/tests/fuzz
+/tests/fuzz.exe
+
+# Dados pessoais de cada jogador
+/snake_highscore.dat
+/snake_settings.dat

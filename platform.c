@@ -45,10 +45,24 @@ void platform_sleep_ms(int ms) {
     }
 }
 
+bool platform_get_terminal_size(int *cols, int *rows) {
+    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    if (out == INVALID_HANDLE_VALUE || !GetConsoleScreenBufferInfo(out, &info)) {
+        return false;
+    }
+    /* srWindow e a janela visivel, nao o buffer de rolagem inteiro */
+    *cols = info.srWindow.Right - info.srWindow.Left + 1;
+    *rows = info.srWindow.Bottom - info.srWindow.Top + 1;
+    return true;
+}
+
 #else
 
 #define _POSIX_C_SOURCE 200809L
+#define _DARWIN_C_SOURCE
 #include <stdlib.h>
+#include <sys/ioctl.h>
 #include <sys/select.h>
 #include <termios.h>
 #include <time.h>
@@ -124,6 +138,16 @@ void platform_sleep_ms(int ms) {
     ts.tv_sec = ms / 1000;
     ts.tv_nsec = (long)(ms % 1000) * 1000000L;
     nanosleep(&ts, NULL);
+}
+
+bool platform_get_terminal_size(int *cols, int *rows) {
+    struct winsize ws;
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1 || ws.ws_col == 0 || ws.ws_row == 0) {
+        return false;
+    }
+    *cols = (int)ws.ws_col;
+    *rows = (int)ws.ws_row;
+    return true;
 }
 
 #endif
